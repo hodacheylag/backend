@@ -21,11 +21,22 @@ namespace backend.Controllers
 
         [Authorize(Roles = "admin,manager,viewer")]
         [HttpGet]
+        [Authorize(Roles = "admin,manager,viewer")]
+        [HttpGet]
         public async Task<IActionResult> GetInteractions()
         {
             var interactions = await _context.Interactions
                 .Include(i => i.Client)
-                .Include(i => i.Files)
+                .Select(i => new
+                {
+                    i.Id,
+                    i.ClientId,
+                    ClientName = i.Client.FullName,
+                    i.Type,
+                    i.Description,
+                    i.Result,
+                    i.InteractionDate
+                })
                 .ToListAsync();
 
             return Ok(interactions);
@@ -33,12 +44,24 @@ namespace backend.Controllers
 
         [Authorize(Roles = "admin,manager,viewer")]
         [HttpGet("{id}")]
+        [Authorize(Roles = "admin,manager,viewer")]
+        [HttpGet("{id}")]
         public async Task<IActionResult> GetInteraction(int id)
         {
             var interaction = await _context.Interactions
                 .Include(i => i.Client)
-                .Include(i => i.Files)
-                .FirstOrDefaultAsync(i => i.Id == id);
+                .Where(i => i.Id == id)
+                .Select(i => new
+                {
+                    i.Id,
+                    i.ClientId,
+                    ClientName = i.Client.FullName,
+                    i.Type,
+                    i.Description,
+                    i.Result,
+                    i.InteractionDate
+                })
+                .FirstOrDefaultAsync();
 
             if (interaction == null)
             {
@@ -50,19 +73,31 @@ namespace backend.Controllers
 
         [Authorize(Roles = "admin,manager,viewer")]
         [HttpGet("client/{clientId}")]
+        [Authorize(Roles = "admin,manager,viewer")]
+        [HttpGet("client/{clientId}")]
         public async Task<IActionResult> GetClientInteractions(int clientId)
         {
-            var client = await _context.Clients
-                .Include(c => c.Interactions)
-                .ThenInclude(i => i.Files)
-                .FirstOrDefaultAsync(c => c.Id == clientId);
+            var clientExists = await _context.Clients.AnyAsync(c => c.Id == clientId);
 
-            if (client == null)
+            if (!clientExists)
             {
                 return NotFound("Клиент не найден");
             }
 
-            return Ok(client.Interactions);
+            var interactions = await _context.Interactions
+                .Where(i => i.ClientId == clientId)
+                .Select(i => new
+                {
+                    i.Id,
+                    i.ClientId,
+                    i.Type,
+                    i.Description,
+                    i.Result,
+                    i.InteractionDate
+                })
+                .ToListAsync();
+
+            return Ok(interactions);
         }
 
         [Authorize(Roles = "admin,manager")]
@@ -88,7 +123,15 @@ namespace backend.Controllers
             _context.Interactions.Add(interaction);
             await _context.SaveChangesAsync();
 
-            return Ok(interaction);
+            return Ok(new
+            {
+                interaction.Id,
+                interaction.ClientId,
+                interaction.Type,
+                interaction.Description,
+                interaction.Result,
+                interaction.InteractionDate
+            });
         }
 
         [Authorize(Roles = "admin,manager")]
@@ -105,11 +148,19 @@ namespace backend.Controllers
             interaction.Type = request.Type;
             interaction.Description = request.Description;
             interaction.Result = request.Result;
-            interaction.InteractionDate = request.InteractionDate;
+            interaction.InteractionDate = DateTime.SpecifyKind(request.InteractionDate, DateTimeKind.Utc);
 
             await _context.SaveChangesAsync();
 
-            return Ok(interaction);
+            return Ok(new
+            {
+                interaction.Id,
+                interaction.ClientId,
+                interaction.Type,
+                interaction.Description,
+                interaction.Result,
+                interaction.InteractionDate
+            });
         }
 
         [Authorize(Roles = "admin")]
