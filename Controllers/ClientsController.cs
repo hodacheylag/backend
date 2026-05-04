@@ -24,8 +24,31 @@ namespace backend.Controllers
         public async Task<IActionResult> GetClients()
         {
             var clients = await _context.Clients
-                .Include(c => c.Interactions)
-                .Include(c => c.Files)
+                .Select(c => new
+                {
+                    c.Id,
+                    c.FullName,
+                    c.Phone,
+                    c.Email,
+                    c.CompanyName,
+                    c.CreatedAt,
+                    Interactions = c.Interactions.Select(i => new
+                    {
+                        i.Id,
+                        i.Type,
+                        i.Description,
+                        i.Result,
+                        i.InteractionDate
+                    }).ToList(),
+                    Files = c.Files.Select(f => new
+                    {
+                        f.Id,
+                        f.InteractionId,
+                        f.DisplayName,
+                        f.SystemName,
+                        f.UploadedAt
+                    }).ToList()
+                })
                 .ToListAsync();
 
             return Ok(clients);
@@ -36,9 +59,33 @@ namespace backend.Controllers
         public async Task<IActionResult> GetClient(int id)
         {
             var client = await _context.Clients
-                .Include(c => c.Interactions)
-                .Include(c => c.Files)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .Where(c => c.Id == id)
+                .Select(c => new
+                {
+                    c.Id,
+                    c.FullName,
+                    c.Phone,
+                    c.Email,
+                    c.CompanyName,
+                    c.CreatedAt,
+                    Interactions = c.Interactions.Select(i => new
+                    {
+                        i.Id,
+                        i.Type,
+                        i.Description,
+                        i.Result,
+                        i.InteractionDate
+                    }).ToList(),
+                    Files = c.Files.Select(f => new
+                    {
+                        f.Id,
+                        f.InteractionId,
+                        f.DisplayName,
+                        f.SystemName,
+                        f.UploadedAt
+                    }).ToList()
+                })
+                .FirstOrDefaultAsync();
 
             if (client == null)
             {
