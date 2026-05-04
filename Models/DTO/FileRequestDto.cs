@@ -1,4 +1,4 @@
-﻿namespace backend.Controllers
+﻿namespace backend.Models.DTO
 {
     public class FileRequestDto
     {
