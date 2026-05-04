@@ -283,3 +283,4 @@ appsettings.Development.json
 # Temporary folders
 tmp/
 temp/
+/filesStorage
