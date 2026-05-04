@@ -21,8 +21,6 @@ namespace backend.Controllers
 
         [Authorize(Roles = "admin,manager,viewer")]
         [HttpGet]
-        [Authorize(Roles = "admin,manager,viewer")]
-        [HttpGet]
         public async Task<IActionResult> GetInteractions()
         {
             var interactions = await _context.Interactions
@@ -42,8 +40,6 @@ namespace backend.Controllers
             return Ok(interactions);
         }
 
-        [Authorize(Roles = "admin,manager,viewer")]
-        [HttpGet("{id}")]
         [Authorize(Roles = "admin,manager,viewer")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetInteraction(int id)
@@ -71,8 +67,6 @@ namespace backend.Controllers
             return Ok(interaction);
         }
 
-        [Authorize(Roles = "admin,manager,viewer")]
-        [HttpGet("client/{clientId}")]
         [Authorize(Roles = "admin,manager,viewer")]
         [HttpGet("client/{clientId}")]
         public async Task<IActionResult> GetClientInteractions(int clientId)
