@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: coursework_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: client_interactions_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: coursework_backend
+    restart: always
+    depends_on:
+      - postgres
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=client_interactions_db;Username=postgres;Password=12345
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./filesStorage:/app/filesStorage
+
+volumes:
+  postgres_data:
