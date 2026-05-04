@@ -24,7 +24,7 @@ Backend-приложение на ASP.NET Core Web API для ведения б�
   - `viewer` — только просмотр
 - CRUD-операции для клиентов
 - CRUD-операции для взаимодействий с клиентами
-- Загрузка, скачивание и удаление файлов
+- Загрузка, скачивание и удаление файлов 
 - Привязка файлов к клиентам и взаимодействиям
 - Swagger-интерфейс для тестирования API
 
@@ -37,6 +37,7 @@ Backend-приложение на ASP.NET Core Web API для ведения б�
 ## Требования
 
 - Docker Desktop
+- Доступ к интернету
 
 ## Структура файлов для запуска
 
@@ -107,7 +108,7 @@ docker compose down -v
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=client_interactions_db;Username=postgres;Password=ВАШ ПАРОЛЬ"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=client_interactions_db;Username=postgres;Password=ВАШ_ПАРОЛЬ"
   }
 }
 ```
@@ -296,6 +297,26 @@ POST /api/Files/upload
 ```
 
 `SGVsbG8gd29ybGQ=` — это строка `Hello world` в формате Base64.
+
+## 8.1. Загрузка файла через форму
+
+Метод:
+
+```text
+POST /api/Files/upload-form
+```
+
+clientId — идентификатор клиента
+interactionId — идентификатор взаимодействия, можно оставить пустым
+file — загружаемый файл
+
+Пример заполнения формы:
+
+```text
+clientId: 1
+interactionId: 2
+file: test.pdf
+```
 
 ## 9. Получение списка файлов
 
