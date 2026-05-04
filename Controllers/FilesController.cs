@@ -81,21 +81,18 @@ namespace backend.Controllers
         [Authorize(Roles = "admin,manager")]
         [HttpPost("upload-form")]
         [Consumes("multipart/form-data")]
-        public async Task<IActionResult> UploadFileForm(
-            [FromForm] int clientId,
-            [FromForm] int? interactionId,
-            [FromForm] IFormFile file)
+        public async Task<IActionResult> UploadFileForm([FromForm] UploadFileFormRequestDto request)
         {
-            var client = await _context.Clients.FindAsync(clientId);
+            var client = await _context.Clients.FindAsync(request.ClientId);
 
             if (client == null)
             {
                 return NotFound("Клиент не найден");
             }
 
-            if (interactionId != null)
+            if (request.InteractionId != null)
             {
-                var interaction = await _context.Interactions.FindAsync(interactionId);
+                var interaction = await _context.Interactions.FindAsync(request.InteractionId);
 
                 if (interaction == null)
                 {
@@ -103,26 +100,26 @@ namespace backend.Controllers
                 }
             }
 
-            if (file == null || file.Length == 0)
+            if (request.File == null || request.File.Length == 0)
             {
                 return BadRequest("Файл не выбран");
             }
 
-            var extension = Path.GetExtension(file.FileName);
+            var extension = Path.GetExtension(request.File.FileName);
             var systemName = $"{Guid.NewGuid()}{extension}";
             var filePath = Path.Combine(_storagePath, systemName);
 
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
-                await file.CopyToAsync(stream);
+                await request.File.CopyToAsync(stream);
             }
 
             var clientFile = new ClientFile
             {
-                ClientId = clientId,
-                InteractionId = interactionId,
+                ClientId = request.ClientId,
+                InteractionId = request.InteractionId,
                 SystemName = systemName,
-                DisplayName = file.FileName,
+                DisplayName = request.File.FileName,
                 UploadedAt = DateTime.UtcNow
             };
 
