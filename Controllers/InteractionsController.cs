@@ -82,7 +82,7 @@ namespace backend.Controllers
                 Type = request.Type,
                 Description = request.Description,
                 Result = request.Result,
-                InteractionDate = request.InteractionDate
+                InteractionDate = DateTime.SpecifyKind(request.InteractionDate, DateTimeKind.Utc)
             };
 
             _context.Interactions.Add(interaction);
