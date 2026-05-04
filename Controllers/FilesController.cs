@@ -78,6 +78,68 @@ namespace backend.Controllers
             });
         }
 
+        [Authorize(Roles = "admin,manager")]
+        [HttpPost("upload-form")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadFileForm(
+            [FromForm] int clientId,
+            [FromForm] int? interactionId,
+            [FromForm] IFormFile file)
+        {
+            var client = await _context.Clients.FindAsync(clientId);
+
+            if (client == null)
+            {
+                return NotFound("Клиент не найден");
+            }
+
+            if (interactionId != null)
+            {
+                var interaction = await _context.Interactions.FindAsync(interactionId);
+
+                if (interaction == null)
+                {
+                    return NotFound("Взаимодействие не найдено");
+                }
+            }
+
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("Файл не выбран");
+            }
+
+            var extension = Path.GetExtension(file.FileName);
+            var systemName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(_storagePath, systemName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var clientFile = new ClientFile
+            {
+                ClientId = clientId,
+                InteractionId = interactionId,
+                SystemName = systemName,
+                DisplayName = file.FileName,
+                UploadedAt = DateTime.UtcNow
+            };
+
+            _context.ClientFiles.Add(clientFile);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                clientFile.Id,
+                clientFile.ClientId,
+                clientFile.InteractionId,
+                clientFile.DisplayName,
+                clientFile.SystemName,
+                clientFile.UploadedAt
+            });
+        }
+
         [Authorize(Roles = "admin,manager,viewer")]
         [HttpGet]
         public IActionResult GetFiles()
