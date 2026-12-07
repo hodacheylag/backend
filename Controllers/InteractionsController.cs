@@ -161,17 +161,35 @@ namespace backend.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteInteraction(int id)
         {
-            var interaction = await _context.Interactions.FindAsync(id);
+            // Подгружаем взаимодействие вместе с привязанными файлами
+            var interaction = await _context.Interactions
+                .Include(i => i.Files)
+                .FirstOrDefaultAsync(i => i.Id == id);
 
             if (interaction == null)
             {
                 return NotFound("Взаимодействие не найдено");
             }
 
+            // Путь к папке с файлами (как в FilesController)
+            var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "filesStorage");
+
+            // Удаляем физические файлы и записи из БД
+            foreach (var file in interaction.Files)
+            {
+                var filePath = Path.Combine(storagePath, file.SystemName);
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+                _context.ClientFiles.Remove(file);
+            }
+
+            // Теперь удаляем само взаимодействие
             _context.Interactions.Remove(interaction);
             await _context.SaveChangesAsync();
 
-            return Ok("Взаимодействие успешно удалено");
+            return Ok("Взаимодействие и связанные файлы успешно удалены");
         }
     }
 }
