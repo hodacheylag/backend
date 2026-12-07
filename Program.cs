@@ -13,9 +13,12 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowClient", policy =>
     {
-        policy.WithOrigins("http://localhost:3000") // порт CRA
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy.WithOrigins(
+            "http://localhost:3000",        
+            "http://192.168.10.199:3000"     
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod();
     });
 });
 
