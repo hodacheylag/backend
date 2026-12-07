@@ -23,6 +23,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("register")]
+        [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequestDto request)
         {
             var existingUser = await _context.Users
@@ -33,16 +34,11 @@ namespace backend.Controllers
                 return BadRequest("Пользователь с таким логином уже существует");
             }
 
-            if (request.Role != "admin" && request.Role != "manager" && request.Role != "viewer")
-            {
-                return BadRequest("Недопустимая роль. Используйте admin, manager или viewer");
-            }
-
             var user = new User
             {
                 Login = request.Login,
                 Password = AuthUtils.GetHash(request.Password),
-                Role = request.Role
+                Role = "viewer" 
             };
 
             _context.Users.Add(user);
