@@ -23,7 +23,6 @@ namespace backend.Controllers
         }
 
         [HttpPost("register")]
-        [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequestDto request)
         {
             var existingUser = await _context.Users
